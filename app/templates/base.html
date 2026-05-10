@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TaskFlow{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body>
+    {% if current_user.is_authenticated %}
+    <nav class="navbar">
+        <div class="nav-brand">⚡ TaskFlow</div>
+        <div class="nav-links">
+            <a href="{{ url_for('tasks.dashboard') }}" class="{% if request.endpoint == 'tasks.dashboard' %}active{% endif %}">Dashboard</a>
+            <a href="{{ url_for('analytics.analytics_page') }}" class="{% if request.endpoint == 'analytics.analytics_page' %}active{% endif %}">Analytics</a>
+            <span class="nav-user">👤 {{ current_user.username }}</span>
+            <a href="{{ url_for('auth.logout') }}" class="btn-logout">Logout</a>
+        </div>
+    </nav>
+    {% endif %}
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    {% if current_user.is_authenticated %}
+    <div id="ws-toast" class="ws-toast hidden"></div>
+    <script>
+        const socket = io();
+        socket.on('task_update', function(data) {
+            const toast = document.getElementById('ws-toast');
+            const labels = { created: '✅ New task added', updated: '✏️ Task updated', deleted: '🗑️ Task removed' };
+            toast.textContent = (labels[data.event] || 'Task changed') + ': ' + data.task.title;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3500);
+        });
+    </script>
+    {% endif %}
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

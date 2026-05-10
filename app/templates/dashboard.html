@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard – TaskFlow{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h2>My Tasks</h2>
+    <button class="btn-primary" onclick="toggleModal('add-modal')">+ Add Task</button>
+</div>
+
+<!-- Add Task Modal -->
+<div id="add-modal" class="modal hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Add New Task</h3>
+            <button class="modal-close" onclick="toggleModal('add-modal')">✕</button>
+        </div>
+        <form method="POST" action="{{ url_for('tasks.add_task_form') }}">
+            <div class="form-group">
+                <label>Title *</label>
+                <input type="text" name="title" placeholder="Task title" required>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" rows="3" placeholder="Optional description"></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Priority</label>
+                    <select name="priority">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select name="status">
+                        <option value="pending" selected>Pending</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="toggleModal('add-modal')">Cancel</button>
+                <button type="submit" class="btn-primary">Add Task</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Task List -->
+{% if tasks %}
+<div class="task-grid">
+    {% for task in tasks %}
+    <div class="task-card priority-{{ task.priority }}">
+        <div class="task-card-header">
+            <span class="badge badge-{{ task.priority }}">{{ task.priority }}</span>
+            <span class="badge badge-status-{{ task.status }}">{{ task.status.replace('_', ' ') }}</span>
+        </div>
+        <h4 class="task-title">{{ task.title }}</h4>
+        {% if task.description %}
+        <p class="task-desc">{{ task.description }}</p>
+        {% endif %}
+        <p class="task-date">📅 {{ task.created_at.strftime('%b %d, %Y') }}</p>
+        <div class="task-actions">
+            <button class="btn-sm btn-edit" onclick="openEdit({{ task.id }}, '{{ task.title|e }}', '{{ task.description|e }}', '{{ task.priority }}', '{{ task.status }}')">Edit</button>
+            <form method="POST" action="{{ url_for('tasks.delete_task_form', task_id=task.id) }}" style="display:inline" onsubmit="return confirm('Delete this task?')">
+                <button type="submit" class="btn-sm btn-danger">Delete</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>🎉 No tasks yet. Add your first task above!</p>
+</div>
+{% endif %}
+
+<!-- Edit Modal -->
+<div id="edit-modal" class="modal hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Edit Task</h3>
+            <button class="modal-close" onclick="toggleModal('edit-modal')">✕</button>
+        </div>
+        <form method="POST" id="edit-form">
+            <div class="form-group">
+                <label>Title *</label>
+                <input type="text" name="title" id="edit-title" required>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" id="edit-description" rows="3"></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Priority</label>
+                    <select name="priority" id="edit-priority">
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select name="status" id="edit-status">
+                        <option value="pending">Pending</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="toggleModal('edit-modal')">Cancel</button>
+                <button type="submit" class="btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+function toggleModal(id) {
+    document.getElementById(id).classList.toggle('hidden');
+}
+
+function openEdit(id, title, description, priority, status) {
+    document.getElementById('edit-form').action = '/tasks/update/' + id;
+    document.getElementById('edit-title').value = title;
+    document.getElementById('edit-description').value = description;
+    document.getElementById('edit-priority').value = priority;
+    document.getElementById('edit-status').value = status;
+    toggleModal('edit-modal');
+}
+</script>
+{% endblock %}

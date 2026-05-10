@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Analytics – TaskFlow{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h2>📊 Analytics</h2>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ stats.total }}</div>
+        <div class="stat-label">Total Tasks</div>
+    </div>
+    <div class="stat-card stat-green">
+        <div class="stat-value">{{ stats.completed }}</div>
+        <div class="stat-label">Completed</div>
+    </div>
+    <div class="stat-card stat-orange">
+        <div class="stat-value">{{ stats.pending }}</div>
+        <div class="stat-label">Pending</div>
+    </div>
+    <div class="stat-card stat-blue">
+        <div class="stat-value">{{ stats.in_progress }}</div>
+        <div class="stat-label">In Progress</div>
+    </div>
+</div>
+
+<div class="analytics-row">
+    <div class="analytics-card">
+        <h3>Completion Rate</h3>
+        <div class="progress-label">{{ stats.completion_pct }}% Complete</div>
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ stats.completion_pct }}%"></div>
+        </div>
+    </div>
+
+    <div class="analytics-card">
+        <h3>Priority Breakdown</h3>
+        <div class="breakdown-row">
+            <span class="badge badge-high">High</span>
+            <div class="breakdown-bar-wrap">
+                <div class="breakdown-bar" style="width: {% if stats.total > 0 %}{{ (stats.high / stats.total * 100)|round }}{% else %}0{% endif %}%; background: #e74c3c;"></div>
+            </div>
+            <span>{{ stats.high }}</span>
+        </div>
+        <div class="breakdown-row">
+            <span class="badge badge-medium">Medium</span>
+            <div class="breakdown-bar-wrap">
+                <div class="breakdown-bar" style="width: {% if stats.total > 0 %}{{ (stats.medium / stats.total * 100)|round }}{% else %}0{% endif %}%; background: #f39c12;"></div>
+            </div>
+            <span>{{ stats.medium }}</span>
+        </div>
+        <div class="breakdown-row">
+            <span class="badge badge-low">Low</span>
+            <div class="breakdown-bar-wrap">
+                <div class="breakdown-bar" style="width: {% if stats.total > 0 %}{{ (stats.low / stats.total * 100)|round }}{% else %}0{% endif %}%; background: #27ae60;"></div>
+            </div>
+            <span>{{ stats.low }}</span>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
